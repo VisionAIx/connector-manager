@@ -106,14 +106,23 @@ export function serializeBlob(blob: EncryptedBlob): Uint8Array {
 
 export function deserializeBlob(raw: Uint8Array): EncryptedBlob {
   const buf = Buffer.from(raw);
+  const HEADER_MIN = VAULT_MAGIC.length + 1 + SALT_LEN + NONCE_LEN + TAG_LEN + 2;
+  if (buf.length < HEADER_MIN) {
+    throw new VaultIntegrityError(`input too short (${buf.length} < ${HEADER_MIN})`);
+  }
   let off = 0;
   const magic = buf.subarray(off, off + VAULT_MAGIC.length); off += VAULT_MAGIC.length;
-  if (!timingSafeEqual(magic, VAULT_MAGIC)) throw new VaultIntegrityError("magic mismatch");
+  if (magic.length !== VAULT_MAGIC.length || !timingSafeEqual(magic, VAULT_MAGIC)) {
+    throw new VaultIntegrityError("magic mismatch");
+  }
   const version = buf.readUInt8(off); off += 1;
   const salt = buf.subarray(off, off + SALT_LEN); off += SALT_LEN;
   const nonce = buf.subarray(off, off + NONCE_LEN); off += NONCE_LEN;
   const tag = buf.subarray(off, off + TAG_LEN); off += TAG_LEN;
   const kdfLen = buf.readUInt16BE(off); off += 2;
+  if (off + kdfLen > buf.length) {
+    throw new VaultIntegrityError(`truncated kdf section (declared ${kdfLen}, available ${buf.length - off})`);
+  }
   const kdfJson = buf.subarray(off, off + kdfLen).toString("utf8"); off += kdfLen;
   const ciphertext = buf.subarray(off);
   let kdf: KdfParams | null = null;

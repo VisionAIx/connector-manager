@@ -16,5 +16,9 @@ export {
   StaticKeySource,
 } from "./vault/index.js";
 export type { VaultBackend, VaultRecord, MasterKeySource } from "./vault/index.js";
-export { SALT_LEN, KEY_LEN, NONCE_LEN, TAG_LEN, DEFAULT_KDF } from "./vault/crypto.js";
-export type { KdfParams } from "./vault/crypto.js";
+export {
+  SALT_LEN, KEY_LEN, NONCE_LEN, TAG_LEN, DEFAULT_KDF,
+  encrypt, decrypt, serializeBlob, deserializeBlob, deriveKey,
+  VAULT_MAGIC, VAULT_VERSION,
+} from "./vault/crypto.js";
+export type { KdfParams, EncryptedBlob } from "./vault/crypto.js";

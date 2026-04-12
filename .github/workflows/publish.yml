@@ -1,0 +1,60 @@
+name: publish
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    name: publish to npm (with provenance)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # required for npm provenance
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+      - name: publish packages
+        run: |
+          set -e
+          for pkg in \
+            packages/core \
+            packages/adapters/github-cli \
+            packages/adapters/vercel-cli \
+            packages/adapters/supabase \
+            packages/adapters/replicate \
+            packages/adapters/stripe \
+            packages/adapters/cloudflare \
+            packages/adapters/index \
+            packages/cli ; do
+            echo "publishing $pkg"
+            (cd "$pkg" && npm publish --access public --provenance)
+          done
+
+  sbom:
+    name: generate SBOM (CycloneDX)
+    runs-on: ubuntu-latest
+    needs: publish
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: cyclonedx sbom
+        run: |
+          npx --yes @cyclonedx/cyclonedx-npm --output-file sbom.cdx.json
+      - name: attach to release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: sbom.cdx.json

@@ -1,0 +1,131 @@
+# https://github.com/ossf/security-insights-spec
+header:
+  schema-version: 1.0.0
+  expiration-date: '2027-04-12T00:00:00Z'
+  last-updated: '2026-04-12'
+  last-reviewed: '2026-04-12'
+  commit-hash: HEAD
+  project-url: https://github.com/VisionAIx/connector-manager
+  project-release: '0.1.0'
+  changelog: https://github.com/VisionAIx/connector-manager/blob/main/CHANGELOG.md
+  license: https://github.com/VisionAIx/connector-manager/blob/main/LICENSE
+
+project-lifecycle:
+  status: active
+  roadmap: https://github.com/VisionAIx/connector-manager#-roadmap
+  bug-fixes-only: false
+  core-maintainers:
+    - https://github.com/VisionAIx
+
+contribution-policy:
+  accepts-pull-requests: true
+  accepts-automated-pull-requests: true
+  contributing-policy: https://github.com/VisionAIx/connector-manager/blob/main/CONTRIBUTING.md
+  code-of-conduct: https://github.com/VisionAIx/connector-manager/blob/main/CONTRIBUTING.md
+
+documentation:
+  - https://github.com/VisionAIx/connector-manager/blob/main/README.md
+  - https://github.com/VisionAIx/connector-manager/blob/main/docs/SPEC.md
+  - https://github.com/VisionAIx/connector-manager/blob/main/docs/ARCHITECTURE.md
+  - https://github.com/VisionAIx/connector-manager/blob/main/docs/ADAPTERS.md
+  - https://github.com/VisionAIx/connector-manager/blob/main/docs/DEPLOYMENT.md
+  - https://github.com/VisionAIx/connector-manager/blob/main/docs/SECURITY_AUDIT.md
+
+distribution-points:
+  - https://www.npmjs.com/org/connector-manager
+  - https://github.com/VisionAIx/connector-manager/releases
+
+security-artifacts:
+  threat-model:
+    threat-model-created: true
+    evidence-url:
+      - https://github.com/VisionAIx/connector-manager/blob/main/SECURITY.md
+  self-assessment:
+    self-assessment-created: true
+    evidence-url:
+      - https://github.com/VisionAIx/connector-manager/blob/main/docs/SECURITY_AUDIT.md
+
+security-testing:
+  - tool-type: sca
+    tool-name: Dependabot
+    tool-version: latest
+    integration:
+      ad-hoc: false
+      ci: true
+      before-release: true
+  - tool-type: sast
+    tool-name: CodeQL
+    tool-version: latest
+    integration:
+      ad-hoc: false
+      ci: true
+      before-release: true
+    tool-rulesets: [security-extended, security-and-quality]
+  - tool-type: sast
+    tool-name: Semgrep
+    tool-version: latest
+    integration:
+      ad-hoc: false
+      ci: true
+      before-release: true
+    tool-rulesets: [p/javascript, p/typescript, p/security-audit, p/secrets, p/owasp-top-ten]
+  - tool-type: fuzzer
+    tool-name: node:test property fuzzer
+    tool-version: 0.1.0
+    integration:
+      ad-hoc: false
+      ci: true
+      before-release: true
+    comment: >
+      Deserializer + tamper-anywhere fuzz harness at scripts/fuzz-vault.mjs.
+      Runs daily and on every PR.
+
+security-assessments:
+  - auditor-name: self (maintainer)
+    auditor-url: https://github.com/VisionAIx
+    auditor-report: https://github.com/VisionAIx/connector-manager/blob/main/docs/SECURITY_AUDIT.md
+    report-year: 2026
+
+security-contacts:
+  - type: url
+    value: https://github.com/VisionAIx/connector-manager/security/advisories/new
+    primary: true
+
+vulnerability-reporting:
+  accepts-vulnerability-reports: true
+  email-contact: security@example.invalid
+  security-policy: https://github.com/VisionAIx/connector-manager/blob/main/SECURITY.md
+  bug-bounty-available: false
+  pgp-key: ''
+  out-scope:
+    - denial of service against the CLI itself
+    - physical access to an unlocked user account
+    - root / kernel-level compromise
+  in-scope:
+    - secret recovery from vault ciphertext
+    - secret exfiltration through adapter output
+    - cryptographic authenticity bypass
+    - path traversal in scope directories
+  comment: >
+    Please use GitHub Security Advisories rather than public issues for
+    undisclosed vulnerabilities.
+
+dependencies:
+  third-party-packages: true
+  dependencies-lists:
+    - https://github.com/VisionAIx/connector-manager/blob/main/package-lock.json
+  sbom:
+    - sbom-file: sbom.cdx.json
+      sbom-format: CycloneDX
+      sbom-url: https://github.com/VisionAIx/connector-manager/releases/latest/download/sbom.cdx.json
+      sbom-creation: https://github.com/VisionAIx/connector-manager/blob/main/.github/workflows/publish.yml
+  dependencies-lifecycle:
+    policy-url: https://github.com/VisionAIx/connector-manager/blob/main/SECURITY.md
+    comment: >
+      Dependabot opens weekly PRs for npm and github-actions ecosystems.
+  env-dependencies-policy:
+    policy-url: https://github.com/VisionAIx/connector-manager/blob/main/SECURITY.md
+    comment: >
+      The only runtime dependency of core is `yaml`. Adapters have no runtime
+      deps beyond core. `@napi-rs/keyring` is an optional dep for the OS
+      keychain key source.

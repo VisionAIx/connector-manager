@@ -8,6 +8,9 @@
 
 <p>
   <a href="https://github.com/VisionAIx/connector-manager/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/VisionAIx/connector-manager/ci.yml?branch=main&label=build&logo=github&style=for-the-badge" /></a>
+  <a href="https://github.com/VisionAIx/connector-manager/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://img.shields.io/github/actions/workflow/status/VisionAIx/connector-manager/codeql.yml?branch=main&label=CodeQL&logo=github&style=for-the-badge" /></a>
+  <a href="https://github.com/VisionAIx/connector-manager/actions/workflows/semgrep.yml"><img alt="Semgrep" src="https://img.shields.io/github/actions/workflow/status/VisionAIx/connector-manager/semgrep.yml?branch=main&label=Semgrep&logo=semgrep&style=for-the-badge" /></a>
+  <a href="https://securityscorecards.dev/viewer/?uri=github.com/VisionAIx/connector-manager"><img alt="OpenSSF Scorecard" src="https://api.securityscorecards.dev/projects/github.com/VisionAIx/connector-manager/badge?style=for-the-badge" /></a>
   <a href="./LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge" /></a>
   <a href="https://www.npmjs.com/package/@connector-manager/cli"><img alt="npm" src="https://img.shields.io/npm/v/@connector-manager/cli?logo=npm&style=for-the-badge" /></a>
   <a href="#"><img alt="Node" src="https://img.shields.io/badge/node-%E2%89%A520.11-43853d?logo=node.js&logoColor=white&style=for-the-badge" /></a>
