@@ -17,3 +17,6 @@ bindings.json
 
 # OS
 Thumbs.db
+
+# maintainer-only — publishing runbook, OpenSSF questionnaire drafts, etc.
+maintainers/
