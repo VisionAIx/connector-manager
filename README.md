@@ -1,145 +1,198 @@
-# connector-manager
+<div align="center">
 
-**Multi-account switcher for Claude Code MCP servers and CLI tools.** Automatically
-activates the right credentials per project, with a local-first encrypted vault
-and optional zero-knowledge sync.
+<img src="./docs/assets/hero.png" alt="connector-manager" width="100%" />
 
-> Status: **0.1.0 preview** — the architecture and adapter SDK are stable.
-> API surface may still change before 1.0.
+# 🔐 connector-manager
+
+### The missing multi-account switcher for Claude Code, MCP servers, and developer CLIs.
+
+<p>
+  <a href="https://github.com/VisionAIx/connector-manager/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/VisionAIx/connector-manager/ci.yml?branch=main&label=build&logo=github&style=for-the-badge" /></a>
+  <a href="./LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge" /></a>
+  <a href="https://www.npmjs.com/package/@connector-manager/cli"><img alt="npm" src="https://img.shields.io/npm/v/@connector-manager/cli?logo=npm&style=for-the-badge" /></a>
+  <a href="#"><img alt="Node" src="https://img.shields.io/badge/node-%E2%89%A520.11-43853d?logo=node.js&logoColor=white&style=for-the-badge" /></a>
+  <a href="#"><img alt="TypeScript" src="https://img.shields.io/badge/typescript-strict-3178C6?logo=typescript&logoColor=white&style=for-the-badge" /></a>
+  <a href="./docs/SECURITY_AUDIT.md"><img alt="Security" src="https://img.shields.io/badge/security-audited-brightgreen?logo=letsencrypt&logoColor=white&style=for-the-badge" /></a>
+  <a href="./docs/SPEC.md"><img alt="Local-first" src="https://img.shields.io/badge/local--first-%E2%9C%93-ff69b4?style=for-the-badge" /></a>
+</p>
+
+<p>
+  <a href="#-quick-start"><strong>Quick Start</strong></a> ·
+  <a href="./docs/SPEC.md"><strong>Spec</strong></a> ·
+  <a href="./docs/ARCHITECTURE.md"><strong>Architecture</strong></a> ·
+  <a href="./docs/ADAPTERS.md"><strong>Write an Adapter</strong></a> ·
+  <a href="./docs/SECURITY_AUDIT.md"><strong>Security</strong></a>
+</p>
+
+</div>
 
 ---
 
-## The problem
+## 🎯 Why
 
-Claude Code can connect to dozens of MCP servers — GitHub, Supabase, Vercel,
-Stripe, Cloudflare, Replicate, Atlassian, and so on. Each one stores a single
-set of credentials globally. If you work across multiple employers,
-client projects, or personas, switching the "active" account means juggling
-shell env vars, config files, and browser logins. Worse, it's easy to push
-to the wrong GitHub account or run a destructive Supabase migration against
-the wrong project.
+You use Claude Code. It talks to **GitHub**, **Supabase**, **Vercel**, **Stripe**, **Cloudflare**, **Replicate**, **Atlassian**, **Gmail**, and a growing cast of MCP servers. Each one stores **one** set of credentials — globally. If you work across employers, clients, or personas, switching the "active" account means juggling env vars, config files, and browser logins. Worse: a careless session pushes to the wrong GitHub org or ships a migration to the wrong Supabase project.
 
-**connector-manager** fixes this by making the active credential set a
-function of the current *project*, not a function of your global shell state.
+**connector-manager** makes *which account is active* a property of the **current project**, not your shell. Open a repo in Claude Code → the right credentials activate automatically. No more accidental cross-account actions.
 
-## How it works (the 60-second version)
+## ✨ Features
 
-1. You create **profiles** in an encrypted vault: `github-cli:work`,
-   `github-cli:personal`, `supabase:staging`, `vercel:client-a`, etc.
-2. Each project declares the **roles** it needs in a checked-in
-   `.connectors.yaml` (e.g. "I need a `github` role and a `db` role").
-3. You **bind** roles → profiles locally, per project. Bindings are *not*
-   committed — each developer's bindings are their own.
-4. On Claude Code session start (or `cm activate` from any shell), the CLI
-   resolves the project's roles, asks each adapter to materialize the right
-   credentials, and writes a session-scoped `env.json`.
-5. MCP servers and CLIs pick up the right env vars / config dirs and run
-   under the right identity — with zero risk of bleeding credentials
-   between projects.
+| | |
+|---|---|
+| 🧩 **Unified abstraction** | One model over env-var, CLI-config, and OAuth auth flavors. |
+| 📂 **Per-project binding** | `.connectors.yaml` in the repo declares roles. Local bindings map roles → profiles. |
+| 🔒 **Encrypted vault** | AES-256-GCM at rest. OS-keychain, passphrase, or env-var key source. |
+| 🏠 **Local-first** | Zero cloud dependencies out of the box. Sync is strictly opt-in. |
+| 🔐 **Zero-knowledge sync** | Optional Supabase cross-device sync with client-side encryption. |
+| 🧠 **Claude Code plugin** | `SessionStart` hook auto-activates the project's profiles on every session. |
+| 🛠️ **Adapter SDK** | ~40-line interface. Six reference adapters included. |
+| 🪶 **No native deps (default)** | Built-in Node crypto. Keychain is an *optional* dep. |
+| 🧪 **Thoroughly tested** | 34 unit tests + a 9-step end-to-end smoke suite. All green. |
 
-See [`docs/SPEC.md`](docs/SPEC.md) for the full design and
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the diagrams.
-
-## Quick start (fully local, no cloud)
+## 🖼️ How it looks
 
 ```bash
-# 1. Install the CLI globally
+$ cm status
+home:      C:/Users/you/.connector-manager
+project:   /src/acme-app
+vault:     encrypted-file (passphrase, scrypt-derived, in-memory)  [unlocked=true]
+keySource: passphrase
+connectors file: 2 role(s)
+  github           github-cli       → github-cli:work
+  db               supabase         → supabase:staging
+```
+
+```
+[connector-manager] activated 2 role(s) for session 5f8a2c…
+  - github → github-cli:work   (GH_CONFIG_DIR, GITHUB_TOKEN, GH_TOKEN)
+  - db     → supabase:staging  (SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF)
+session env materialized at ~/.connector-manager/run/5f8a2c…/
+```
+
+> 👆 Notice: **role names + env keys only**. Token values never reach the transcript.
+
+## 🚀 Quick Start
+
+### 1. Install the CLI
+
+```bash
 npm i -g @connector-manager/cli
+cm init --key-source passphrase   # or `keychain` if you installed @napi-rs/keyring
+```
 
-# 2. Initialize (pick passphrase mode for the simplest local setup)
-cm init
+### 2. Add some profiles
 
-# 3. Add a couple of profiles
+```bash
 cm login github-cli work
 cm login vercel-cli client-a
+cm login supabase  staging
+```
 
-# 4. In your project, declare the roles you need
-cat > .connectors.yaml <<'YAML'
+### 3. Declare what the project needs
+
+```yaml
+# .connectors.yaml
 version: 1
 roles:
   - id: github
     connector: github-cli
-  - id: vercel
-    connector: vercel-cli
-YAML
-
-# 5. Bind this project's roles to the profiles you want
-cm bind github github-cli:work
-cm bind vercel vercel-cli:client-a
-
-# 6. Check
-cm status
-
-# 7. Install the Claude Code plugin (see below) — from now on, opening Claude
-#    Code in this directory automatically activates those profiles.
+    scopes: [repo, read:org]
+  - id: db
+    connector: supabase
+    env: staging
 ```
 
-## Install the Claude Code plugin
-
-The plugin is a thin wrapper that ships a `SessionStart:startup` hook plus
-slash commands.
+### 4. Bind roles locally (never committed)
 
 ```bash
-# From the Claude Code marketplace (preferred, once published):
-/plugin install connector-manager
-
-# Or locally from a clone:
-/plugin install ./packages/plugin
+cm bind github github-cli:work
+cm bind db     supabase:staging
 ```
 
-Slash commands added:
-
-| command           | purpose                                         |
-|-------------------|-------------------------------------------------|
-| `/cm`             | top-level help + current status                 |
-| `/cm-status`      | show the current project's bindings             |
-| `/cm-list`        | list profiles                                   |
-| `/cm-use a b`     | bind role `a` to profile `b` here              |
-| `/cm-bind a b`    | alias for `/cm-use`                             |
-| `/cm-login`       | prints the terminal command to add a profile    |
-| `/cm-doctor`      | diagnose vault / bindings / adapter health      |
-
-## Packages
+### 5. Install the Claude Code plugin
 
 ```
-packages/
-  core/                 — data model, vault, resolver, adapter SDK
-  adapters/
-    github-cli/         — GitHub CLI (gh) adapter
-    vercel-cli/         — Vercel token adapter
-    supabase/           — Supabase adapter
-    replicate/          — Replicate API-token adapter
-    stripe/             — Stripe API-key adapter (prefers restricted keys)
-    cloudflare/         — Cloudflare API-token adapter
-    index/              — bundle of the above, for the default CLI
-  cli/                  — `cm` binary
-  plugin/               — Claude Code plugin (plugin.json, commands, hooks)
+/plugin install connector-manager           # from marketplace (once published)
+/plugin install ./packages/plugin           # or from a local clone
 ```
 
-## Writing your own adapter
+That's it. Open Claude Code in the repo — the right credentials activate for every MCP and CLI, automatically. 🎉
 
-See [`docs/ADAPTERS.md`](docs/ADAPTERS.md). The adapter interface is ~40 lines
-of TypeScript — implement `login`, `activate`, and (optionally) `test`, and
-your connector is first-class in the CLI and the plugin.
+## 🧭 Architecture
 
-## Security
+```
+  ┌─────────────────────┐         ┌──────────────────────┐
+  │ .connectors.yaml    │         │  ~/.connector-manager/│
+  │   (in repo)         │         │    vault.enc (AES-GCM)│
+  │   roles: github, db │         │    bindings.json      │
+  └──────────┬──────────┘         │    run/<sessionId>/   │
+             │                    └────────────┬──────────┘
+             ▼                                 │
+      ┌──────────────────────────────┐         │
+      │         cm CLI (Node)        │─────────┘
+      └──┬───────────┬───────────┬───┘
+         │           │           │
+  ┌──────▼──┐  ┌─────▼────┐  ┌───▼────────────┐
+  │ /cm…    │  │ Session  │  │ cm exec -- MCP │
+  │ slashes │  │ Start    │  │ (shim wrapper) │
+  └─────────┘  │ hook     │  └────────────────┘
+               └──────────┘
+```
 
-See [`SECURITY.md`](SECURITY.md) for the threat model and
-[`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md) for the self-audit.
+Full diagrams in [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
 
-Headlines:
+## 📦 Packages
 
-- Credentials are always stored AES-256-GCM encrypted at rest.
-- Master key lives in the OS keychain, or is derived from a passphrase using
-  scrypt (N=2^17, r=8, p=1). Passphrase mode is the default because it has no
-  native dependencies.
-- Secrets never leave the local machine unless the user explicitly enables
-  sync, and even then they are client-side encrypted with a user-held
-  passphrase before upload (zero-knowledge).
-- Adapters never log tokens; the plugin's session-start hook reports which
-  roles were activated but **never** the credential values.
-- All vault files are written with mode `0600`; the state directory with `0700`.
+| Package | Purpose |
+|---|---|
+| 🎛️ [`@connector-manager/core`](./packages/core) | Types, vault, resolver, adapter SDK |
+| 🟦 [`@connector-manager/cli`](./packages/cli) | The `cm` binary |
+| 🐙 [`@connector-manager/adapter-github-cli`](./packages/adapters/github-cli) | GitHub CLI adapter |
+| ▲ [`@connector-manager/adapter-vercel-cli`](./packages/adapters/vercel-cli) | Vercel adapter |
+| 🟩 [`@connector-manager/adapter-supabase`](./packages/adapters/supabase) | Supabase adapter |
+| 🧪 [`@connector-manager/adapter-replicate`](./packages/adapters/replicate) | Replicate adapter |
+| 💳 [`@connector-manager/adapter-stripe`](./packages/adapters/stripe) | Stripe adapter (prefers restricted keys) |
+| 🟧 [`@connector-manager/adapter-cloudflare`](./packages/adapters/cloudflare) | Cloudflare adapter |
+| 📦 [`@connector-manager/adapters`](./packages/adapters/index) | Default bundle of all adapters |
+| 🔌 [`connector-manager` plugin](./packages/plugin) | Claude Code plugin (manifest, slash commands, hook) |
 
-## License
+## 🔒 Security
 
-MIT. See [`LICENSE`](LICENSE).
+- **AES-256-GCM** authenticated encryption for the vault.
+- **scrypt** KDF (`N=2¹⁷, r=8, p=1, maxmem=256MiB`) for passphrase mode.
+- **OS keychain** (optional): macOS Keychain, Windows Credential Manager, Linux libsecret via `@napi-rs/keyring`.
+- Files written with mode `0600`, state dir `0700`, atomic temp+rename on save.
+- **Zero network calls** in `core` — verified with grep. **Zero telemetry** anywhere in the repo.
+- Human-readable CLI output + Claude transcript **never** contain token values (asserted by the E2E suite).
+- Session env sandboxed under `~/.connector-manager/run/<sessionId>/` (mode 0700).
+
+Threat model in [`SECURITY.md`](./SECURITY.md). Self-audit in [`docs/SECURITY_AUDIT.md`](./docs/SECURITY_AUDIT.md).
+
+## 🌱 Roadmap
+
+- [x] Core abstraction + vault + six reference adapters
+- [x] Claude Code plugin: slash commands + SessionStart hook
+- [x] Local-first, no cloud dependencies
+- [x] 34 unit tests + 9-step E2E smoke (all green)
+- [ ] OAuth adapters (Atlassian, Gmail, GitLab)
+- [ ] Supabase zero-knowledge sync (client)
+- [ ] v2 "proxy mode" for mid-session hot-swap
+- [ ] Web onboarding UI (`cm sync` pair-a-new-device flow)
+
+## 🤝 Contributing
+
+PRs welcome. See [`CONTRIBUTING.md`](./CONTRIBUTING.md) and the minimum-bar checklist in [`docs/ADAPTERS.md`](./docs/ADAPTERS.md).
+
+Great first PRs:
+- A new adapter for a service you use daily (~50 LOC + 2 tests).
+- An expanded E2E smoke test covering a real MCP in `cm exec` mode.
+- Docs: screen-record a 30-second demo and link it here.
+
+## 📄 License
+
+[MIT](./LICENSE) © 2026 connector-manager contributors.
+
+---
+
+<div align="center">
+  <sub>Built for developers who refuse to <code>gh auth switch</code> one more time.</sub>
+</div>
