@@ -1,0 +1,18 @@
+{
+  "name": "connector-manager",
+  "displayName": "Connector Manager",
+  "description": "Multi-account switcher for Claude Code MCP servers and CLI tools. Automatically activates the right credentials per project.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "homepage": "https://github.com/connector-manager/connector-manager",
+  "commands": [
+    { "name": "cm", "path": "commands/cm.md" },
+    { "name": "cm-use", "path": "commands/cm-use.md" },
+    { "name": "cm-list", "path": "commands/cm-list.md" },
+    { "name": "cm-status", "path": "commands/cm-status.md" },
+    { "name": "cm-bind", "path": "commands/cm-bind.md" },
+    { "name": "cm-login", "path": "commands/cm-login.md" },
+    { "name": "cm-doctor", "path": "commands/cm-doctor.md" }
+  ],
+  "hooks": "hooks/hooks.json"
+}

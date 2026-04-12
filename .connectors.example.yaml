@@ -1,0 +1,12 @@
+version: 1
+project: connector-manager
+roles:
+  - id: github
+    connector: github-cli
+    description: Push access to the connector-manager repo.
+    scopes: [repo, read:org]
+
+  - id: vercel
+    connector: vercel-cli
+    description: Deploys the docs site to a Vercel project.
+    required: false

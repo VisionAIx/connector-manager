@@ -1,0 +1,19 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+coverage/
+.vitest-cache/
+
+# connector-manager runtime state (never commit)
+.connector-manager/run/
+vault.enc
+vault.enc.backup
+bindings.json
+
+# OS
+Thumbs.db

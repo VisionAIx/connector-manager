@@ -1,0 +1,27 @@
+{
+  "name": "@connector-manager/cli",
+  "version": "0.1.0",
+  "description": "connector-manager CLI — multi-account switcher for Claude Code MCP servers and CLI tools.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "cm": "./bin/cm.mjs"
+  },
+  "files": ["dist", "bin", "README.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node ./bin/cm.mjs"
+  },
+  "dependencies": {
+    "@connector-manager/core": "0.1.0",
+    "@connector-manager/adapters": "0.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "@types/node": "^22.7.0"
+  }
+}

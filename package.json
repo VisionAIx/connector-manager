@@ -1,0 +1,29 @@
+{
+  "name": "connector-manager-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Multi-account manager for Claude Code MCP servers and CLI connectors. Local-first, zero-knowledge optional sync.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "workspaces": [
+    "packages/*",
+    "packages/adapters/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @connector-manager/core && npm run build -w @connector-manager/adapter-github-cli -w @connector-manager/adapter-vercel-cli -w @connector-manager/adapter-supabase -w @connector-manager/adapter-replicate -w @connector-manager/adapter-stripe -w @connector-manager/adapter-cloudflare && npm run build -w @connector-manager/adapters && npm run build -w @connector-manager/cli && npm run build -w @connector-manager/plugin",
+    "test": "node scripts/run-tests.mjs && node scripts/e2e-smoke.mjs",
+    "test:unit": "node scripts/run-tests.mjs",
+    "test:e2e": "node scripts/e2e-smoke.mjs",
+    "test:all": "npm run build && npm run test",
+    "typecheck": "npm run -ws --if-present typecheck",
+    "clean": "npm run -ws --if-present clean",
+    "lint": "npm run -ws --if-present lint"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "@types/node": "^22.7.0"
+  }
+}

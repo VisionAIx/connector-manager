@@ -1,0 +1,13 @@
+{
+  "name": "@connector-manager/plugin",
+  "version": "0.1.0",
+  "description": "Claude Code plugin glue for connector-manager.",
+  "license": "MIT",
+  "type": "module",
+  "private": false,
+  "files": [".claude-plugin", "commands", "hooks", "README.md"],
+  "scripts": {
+    "build": "node -e \"process.exit(0)\"",
+    "typecheck": "node -e \"process.exit(0)\""
+  }
+}
