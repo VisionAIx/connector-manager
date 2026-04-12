@@ -22,7 +22,7 @@ jobs:
       security-events: write
     if: (github.actor != 'dependabot[bot]')
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: run semgrep
         run: |
           semgrep \
