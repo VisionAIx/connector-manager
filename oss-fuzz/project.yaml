@@ -1,0 +1,14 @@
+homepage: "https://github.com/VisionAIx/connector-manager"
+language: javascript
+main_repo: "https://github.com/VisionAIx/connector-manager"
+primary_contact: "security@visionaix.invalid"   # replace with a real monitored address before submitting
+auto_ccs:
+  - "security@visionaix.invalid"                 # same here
+sanitizers:
+  - address
+  - undefined
+fuzzing_engines:
+  - libfuzzer
+vendor_ccs:
+  - "security@visionaix.invalid"
+file_github_issue: true
