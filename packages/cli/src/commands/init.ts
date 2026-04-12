@@ -1,9 +1,9 @@
-import { mkdir, access } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import { getPaths, SALT_LEN } from "@connector-manager/core";
 import { parseFlags } from "../shared/flags.js";
 import { readInit, writeInit, type InitFile } from "../shared/context.js";
-import { confirm, promptText } from "../shared/prompt.js";
+import { promptText } from "../shared/prompt.js";
 
 export async function cmdInit(args: readonly string[]): Promise<number> {
   const flags = parseFlags(args);

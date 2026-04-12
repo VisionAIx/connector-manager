@@ -10,7 +10,6 @@
 // Claude session still starts.
 
 import { spawn } from "node:child_process";
-import { readFile } from "node:fs/promises";
 import { stdin } from "node:process";
 
 async function readPayload() {

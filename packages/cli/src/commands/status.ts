@@ -1,5 +1,5 @@
 import { readConnectorsFile, getProjectBinding, canonicalProjectPath } from "@connector-manager/core";
-import { buildContext, ensureInitialized, readInit } from "../shared/context.js";
+import { buildContext, readInit } from "../shared/context.js";
 import { parseFlags } from "../shared/flags.js";
 
 export async function cmdStatus(args: readonly string[]): Promise<number> {

@@ -1,7 +1,5 @@
-import { mkdir, writeFile, symlink, rm, access } from "node:fs/promises";
-import { spawn } from "node:child_process";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { constants as fsC } from "node:fs";
 import type { Adapter, Profile, ActivationResult, LoginContext } from "@connector-manager/core";
 
 /**

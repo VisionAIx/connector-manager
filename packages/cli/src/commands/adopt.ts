@@ -1,5 +1,4 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { join } from "node:path";
 import { buildContext, ensureInitialized } from "../shared/context.js";
 import { parseFlags } from "../shared/flags.js";
 

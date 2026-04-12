@@ -38,7 +38,7 @@ export function encrypt(plaintext: Uint8Array, key: Uint8Array, opts: { salt?: U
   if (key.length !== KEY_LEN) throw new Error(`key must be ${KEY_LEN} bytes`);
   const salt = opts.salt ?? randomBytes(SALT_LEN);
   const nonce = randomBytes(NONCE_LEN);
-  const cipher = createCipheriv("aes-256-gcm", Buffer.from(key), Buffer.from(nonce));
+  const cipher = createCipheriv("aes-256-gcm", Buffer.from(key), Buffer.from(nonce), { authTagLength: TAG_LEN });
   const aad = buildAad(opts.kdf ?? null, salt);
   cipher.setAAD(aad);
   const ciphertext = Buffer.concat([cipher.update(Buffer.from(plaintext)), cipher.final()]);
@@ -62,7 +62,10 @@ export function decrypt(blob: EncryptedBlob, key: Uint8Array): Uint8Array {
   if (blob.version !== VAULT_VERSION) {
     throw new VaultIntegrityError(`unsupported version ${blob.version}`);
   }
-  const decipher = createDecipheriv("aes-256-gcm", Buffer.from(key), Buffer.from(blob.nonce));
+  if (blob.tag.length !== TAG_LEN) {
+    throw new VaultIntegrityError(`auth tag must be exactly ${TAG_LEN} bytes, got ${blob.tag.length}`);
+  }
+  const decipher = createDecipheriv("aes-256-gcm", Buffer.from(key), Buffer.from(blob.nonce), { authTagLength: TAG_LEN });
   const aad = buildAad(blob.kdf, blob.salt);
   decipher.setAAD(aad);
   decipher.setAuthTag(Buffer.from(blob.tag));

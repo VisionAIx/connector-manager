@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    - cron: '45 2 * * *'   # daily
+    - cron: '45 2 * * *'
 
 permissions:
   contents: read
@@ -15,13 +15,15 @@ jobs:
   fuzz:
     name: fuzz vault deserializer
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - run: npm run build
       - name: fuzz
         run: node scripts/fuzz-vault.mjs

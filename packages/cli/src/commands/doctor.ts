@@ -1,5 +1,3 @@
-import { access } from "node:fs/promises";
-import { constants as fsC } from "node:fs";
 import type { Adapter } from "@connector-manager/core";
 import { buildContext, readInit } from "../shared/context.js";
 
@@ -15,7 +13,7 @@ export async function cmdDoctor(args: readonly string[]): Promise<number> {
   });
 
   let vaultOk = false;
-  let vaultDetail = "(not tested)";
+  let vaultDetail: string;
   try {
     if (await ctx.vault.backend.isUnlocked()) {
       const list = await ctx.vault.list();
