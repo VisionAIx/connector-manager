@@ -1,0 +1,25 @@
+# CODEOWNERS for connector-manager
+# Docs: https://docs.github.com/en/repositories/managing-your-repositories-settings-and-features/customizing-your-repository/about-code-owners
+#
+# Every PR touching these paths requires review from the listed owners.
+# Branch protection on main enforces a passing review; this file decides
+# whose review counts.
+
+# Repo-wide fallback — all changes route to the primary maintainer.
+*                                         @VisionAIx
+
+# Security-critical code: always reviewed.
+/packages/core/src/vault/                 @VisionAIx
+/packages/core/src/resolver.ts            @VisionAIx
+/packages/core/src/errors.ts              @VisionAIx
+
+# Workflow + supply-chain configs: always reviewed.
+/.github/                                 @VisionAIx
+/package.json                             @VisionAIx
+/package-lock.json                        @VisionAIx
+
+# Docs: lower gate — any maintainer can approve.
+/docs/                                    @VisionAIx
+/README.md                                @VisionAIx
+/SECURITY.md                              @VisionAIx
+/CONTRIBUTING.md                          @VisionAIx
