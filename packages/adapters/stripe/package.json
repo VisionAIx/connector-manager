@@ -14,7 +14,7 @@
   },
   "dependencies": { "@connector-manager/core": "0.1.0" },
   "devDependencies": {
-    "typescript": "^5.6.3",
+    "typescript": "^6.0.3",
     "@types/node": "^22.7.0"
   }
 }
